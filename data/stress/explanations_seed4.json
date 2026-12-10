@@ -1,0 +1,23 @@
+[
+  {
+    "event_id": "D003",
+    "evidence": {
+      "event_id": "D003",
+      "asset_id": "SUBSEA-01",
+      "sensor": "pressure",
+      "rule": "flatline",
+      "start": "2026-01-15 16:00:00",
+      "end": "2026-01-15 21:20:00",
+      "points_in_event": 33,
+      "duration_minutes": 330,
+      "missing_points": 0,
+      "event_min": 195.81,
+      "event_max": 195.81,
+      "baseline_mean": 199.87,
+      "baseline_std": 3.58,
+      "peak_deviation_from_baseline": 4.06
+    },
+    "explanation": "The pressure sensor on asset SUBSEA-01 experienced a flatline anomaly lasting 330 minutes, holding a constant reading of 195.81 across 33 data points from 2026-01-15 16:00:00 to 2026-01-15 21:20:00. This fixed value showed a peak deviation of 4.06 from the baseline mean of 199.87, which has a baseline standard deviation of 3.58. A possible cause for this behavior is a frozen sensor signal.",
+    "model": "gemini-3.5-flash"
+  }
+]

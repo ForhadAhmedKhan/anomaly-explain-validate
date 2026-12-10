@@ -26,21 +26,48 @@ PLAN = [
       ("temperature", "drift", 3500, 300, 3.0),
       ("pressure", "dropout", 3800, 12, None),
   ]
+SPIKE_RANGE = {"pressure": (15.0, 30.0), "temperature": (1.5, 3.0), "vibration": (2.0, 4.0)}
+DRIFT_RANGE = {"pressure": (20.0, 40.0), "temperature": (2.0, 4.0), "vibration": (1.0, 2.0)}
 
 
-def build(seed=42, days=30, asset_id="SUBSEA-01"):
-      rng = np.random.default_rng(seed)
-      ts = pd.date_range("2026-01-01", periods=days * POINTS_PER_DAY, freq="10min")
-      t = np.arange(len(ts))
+def random_plan(seed, n=8, total_points=30 * POINTS_PER_DAY):
+    """A different, reproducible set of anomalies for each seed (no overlaps)."""
+    rng = np.random.default_rng(seed + 1000)
+    first, last = 300, total_points - 300
+    slot = (last - first) // n  # each anomaly gets its own slot, so none overlap
+    plan = []
+    for i in range(n):
+        sensor = str(rng.choice(list(SENSORS)))
+        kind = str(rng.choice(["spike", "spike", "flatline", "drift", "dropout"]))
+        length = {
+            "spike": int(rng.integers(2, 6)),
+            "flatline": int(rng.integers(30, 71)),
+            "drift": int(rng.integers(200, 401)),
+            "dropout": int(rng.integers(6, 21)),
+        }[kind]
+        start = first + i * slot + int(rng.integers(0, slot - length))
+        mag = None
+        if kind == "spike":
+            mag = round(float(rng.uniform(*SPIKE_RANGE[sensor])), 1)
+        elif kind == "drift":
+            mag = round(float(rng.uniform(*DRIFT_RANGE[sensor])), 1)
+        plan.append((sensor, kind, start, length, mag))
+    return plan
 
-      series = {}
-      for sensor, cfg in SENSORS.items():
+def build(seed=42, days=30, asset_id="SUBSEA-01", plan=None):
+    plan = PLAN if plan is None else plan
+    rng = np.random.default_rng(seed)
+    ts = pd.date_range("2026-01-01", periods=days * POINTS_PER_DAY, freq="10min")
+    t = np.arange(len(ts))
+
+    series = {}
+    for sensor, cfg in SENSORS.items():
           daily = cfg["daily_amp"] * np.sin(2 * np.pi * t / POINTS_PER_DAY)
           noise = rng.normal(0, cfg["noise"], len(ts))
           series[sensor] = cfg["base"] + daily + noise
 
-      truth = []
-      for i, (sensor, kind, start, length, mag) in enumerate(PLAN, start=1):
+    truth = []
+    for i, (sensor, kind, start, length, mag) in enumerate(plan, start=1):
           v = series[sensor]
           end = start + length
           if kind == "spike":
@@ -61,12 +88,12 @@ def build(seed=42, days=30, asset_id="SUBSEA-01"):
               "magnitude": mag,
           })
 
-      frames = [
+    frames = [
           pd.DataFrame({"timestamp": ts, "asset_id": asset_id, "sensor": s, "value": v})
           for s, v in series.items()
       ]
-      df = pd.concat(frames, ignore_index=True)
-      return Dataset("synthetic_subsea", True, df), truth
+    df = pd.concat(frames, ignore_index=True)
+    return Dataset("synthetic_subsea", True, df), truth
 
 
 if __name__ == "__main__":
