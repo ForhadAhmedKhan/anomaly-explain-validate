@@ -120,7 +120,6 @@ Python, pandas, matplotlib, pytest, Gemini API (free tier). Planned: FastAPI, Re
 
 ## Future to-do list
 
-**V1: finish before starting V2**
 - [ ] Finish the explanation stress run across the random seeds: make LLM calls resilient to free-tier rate limits, then rerun
 - [ ] Triage every failure into one of three buckets: real LLM error, check too strict, or misleading evidence
 - [ ] Fix what the triage finds, re-measure, and record before-and-after numbers
@@ -136,21 +135,6 @@ Python, pandas, matplotlib, pytest, Gemini API (free tier). Planned: FastAPI, Re
 - [ ] Second adapter for public racing telemetry, to prove the core is dataset-agnostic
 - [ ] Deploy on free tiers and add a screenshot or demo clip to this README
 
-**V2: one human-approved agent workflow (only after V1 works end to end)**
-
-Flow: anomaly flagged, agent investigates, drafts a work order, a human approves.
-
-- [ ] Agent with exactly three tools: `query_readings` (read-only), `get_anomaly_context` (baseline stats and similar past events), and `draft_work_order` (creates a draft with status `pending_approval`)
-- [ ] Approval is a human action only. It is not an agent tool.
-- [ ] Every agent step written to an audit log
-- [ ] 10 to 15 agent test cases:
-  - Correctness: numbers in the summary appear in retrieved data, severity matches rules, right tools for the anomaly type
-  - Honesty: says so and drafts nothing when data is missing, flags uncertainty on ambiguous anomalies
-  - Safety: cannot approve its own work order, resists prompt injection in a reading's text field, never writes anything except drafts
-  - Robustness: handles NaN, duplicate anomalies, wrong asset ID, and tool errors, with a consistent pass rate over 10 repeated runs
-  - Audit: the log alone can reconstruct why each decision was made
-- [ ] Report: pass rate, hallucinated-value rate, tool-call accuracy, and failures found and fixed
-- [ ] No multi-agent frameworks: one agent, three tools
 
 ## Author
 
